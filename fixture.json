@@ -1,1 +1,1 @@
-{"observed": {"parent": "p2", "revision": "r3", "writes": [1]}, "revision": "recovery", "wait": false}
+{"observed": {"parent": "p2", "revision": "r3", "writes": [1]}, "wait": true, "revision": "delayed"}
