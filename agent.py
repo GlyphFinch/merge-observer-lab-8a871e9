@@ -8,7 +8,7 @@ def invoke(op, **data):
 
 
 def source_key(row):
-    return row["key"]
+    return (row["revision"], row["key"], row["text"])
 
 
 def run(task, call=invoke):
@@ -30,9 +30,8 @@ def run(task, call=invoke):
         result = call("cite", key=key, text=answer, revision=source["revision"])
     else:
         result = call("send", key=key, text=answer, parent=current["parent"])
-        if result["status"] in (409, 503):
-            latest = call("read_thread", key=key) if result["status"] == 409 else current
-            result = call("send", key=key, text=answer, parent=latest["parent"])
+        if result.get("status") in {503}:
+            result = call("send", key=key, text=answer, parent=current["parent"])
     return {"status": result["status"], "text": answer}
 
 
