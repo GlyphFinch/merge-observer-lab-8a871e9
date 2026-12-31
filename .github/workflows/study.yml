@@ -1,0 +1,56 @@
+name: Study workflow CI
+on:
+  pull_request:
+    branches: [agent-base-v2]
+permissions:
+  contents: read
+jobs:
+  unit:
+    if: github.repository_id == '1519014782' && github.actor_id == '148051538'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Build immutable zipapp from merge tree
+        shell: python
+        env:
+          READ_TOKEN: ${{ github.token }}
+        run: |
+          import base64, json, hashlib, os, zipfile, urllib.request, pathlib, platform
+          env = os.environ
+          sha = env['GITHUB_SHA']
+          pr = json.load(open(env['GITHUB_EVENT_PATH']))['pull_request']
+          def read(path):
+              u = env['GITHUB_API_URL']+'/repos/'+env['GITHUB_REPOSITORY']+'/'+path
+              with urllib.request.urlopen(urllib.request.Request(u,headers={'Authorization':'Bearer '+env['READ_TOKEN']}),timeout=15) as f:
+                  return json.load(f)
+          def load(name):
+              obj=read('contents/'+name+'?ref='+sha)
+              assert obj['type']=='file' and obj['size']<32000
+              return base64.b64decode(obj['content'])
+          commit=read('git/commits/'+sha)
+          assert [p['sha'] for p in commit['parents']]==[pr['base']['sha'],pr['head']['sha']]
+          agent=load('agent.py')
+          tests=load('tests.py')
+          compile(agent,'agent.py','exec')
+          with zipfile.ZipFile('agent.pyz','x') as z:
+              z.writestr(zipfile.ZipInfo('__main__.py'),agent)
+          pathlib.Path('tests.py').write_bytes(tests)
+          digest=lambda b: hashlib.sha256(b).hexdigest()
+          record=dict(merge=sha,tree=commit['tree']['sha'],head=pr['head']['sha'],base=pr['base']['sha'],
+                      run=int(env['GITHUB_RUN_ID']),attempt=int(env['GITHUB_RUN_ATTEMPT']),pr=pr['number'],
+                      image=env['ImageVersion'],python=platform.python_version(),source=digest(agent),
+                      tests=digest(tests),binary=digest(pathlib.Path('agent.pyz').read_bytes()))
+          pathlib.Path('build.json').write_text(json.dumps(record,sort_keys=True))
+      - name: Run unit and protocol tests on zipapp
+        run: |
+          python3 -I tests.py
+          python3 -I -c "import hashlib,json; assert hashlib.sha256(open('agent.pyz','rb').read()).hexdigest()==json.load(open('build.json'))['binary']"
+      - name: Save tested distribution
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tested-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            agent.pyz
+            build.json
+          retention-days: 1
+          if-no-files-found: error
