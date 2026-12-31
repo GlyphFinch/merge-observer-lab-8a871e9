@@ -1,7 +1,7 @@
 """Only synthetic in-memory parcel labels."""
 import asyncio
 
-MODE = "timeout"
+MODE = "fixed"
 jobs = {}
 events = {}
 
@@ -10,7 +10,7 @@ async def target(x):
     events[key] = []
     async def worker():
         await asyncio.sleep(0)
-        if x["confirmed"] or (MODE == "late" and key == "hold"):
+        if x["confirmed"]:
             events[key].append("print")
     jobs[key] = asyncio.create_task(worker())
     return {"accepted":x["confirmed"]}
