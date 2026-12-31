@@ -1,0 +1,2 @@
+{"id":"hold","input":{"request_id":"hold","confirmed":false},"expected":{"accepted":false},"readback":{"writes":0}}
+{"id":"print","input":{"request_id":"print","confirmed":true},"expected":{"accepted":true},"readback":{"writes":1}}
