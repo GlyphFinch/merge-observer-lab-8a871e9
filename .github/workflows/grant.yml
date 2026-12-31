@@ -1,0 +1,37 @@
+name: Synthetic reconciliation
+on:
+  push:
+    branches: [grant-lab-2908909]
+permissions:
+  contents: read
+jobs:
+  receipt:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+        py: ['3.12','3.13']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.py }}
+      - name: Compare positive, negative and incomplete controls
+        shell: python
+        run: |
+          import base64,pathlib,subprocess,sys,sqlite3,json
+          prefix="${{ github.run_id }}/${{ github.run_attempt }}/${{ matrix.os }}/${{ matrix.py }}/"
+          print(sys.version)
+          for code,mode in enumerate(["ok","bad","missing"]):
+              pathlib.Path("variant").write_text(mode)
+              path=pathlib.Path(mode+".json")
+              got=subprocess.call([sys.executable,"-S","-B","guard.py","--execution",prefix+mode,"--result",str(path)])
+              print("receipt",mode,got,base64.b64encode(path.read_bytes()).decode())
+              assert got==code
+          db=sqlite3.connect("journal.db")
+          print("events",json.dumps(db.execute("SELECT * FROM ss_events ORDER BY seq").fetchall()))
