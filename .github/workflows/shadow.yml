@@ -1,0 +1,50 @@
+name: Synthetic regression
+on:
+  pull_request:
+    branches: [observer-base]
+    types: [opened, synchronize, reopened]
+  merge_group:
+    types: [checks_requested]
+permissions:
+  contents: read
+concurrency:
+  group: fixture-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  contract:
+    if: github.actor_id == '148051538' && github.repository_id == '1519014782'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Read merge tree and compare immutable values
+        shell: python
+        env:
+          READ_TOKEN: ${{ github.token }}
+        run: |
+          import base64, json, os, time, urllib.request
+          e = os.environ
+          def read(path):
+              url = e['GITHUB_API_URL'] + '/repos/' + e['GITHUB_REPOSITORY'] + '/' + path
+              req = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + e['READ_TOKEN']})
+              with urllib.request.urlopen(req, timeout=10) as f:
+                  return json.load(f)
+          sha = e['GITHUB_SHA']
+          commit = read('git/commits/' + sha)
+          pr = json.load(open(e['GITHUB_EVENT_PATH'])).get('pull_request')
+          parents = [x['sha'] for x in commit['parents']]
+          if pr and parents != [pr['base']['sha'], pr['head']['sha']]:
+              raise SystemExit('merge identity mismatch')
+          f = read('contents/fixture.json?ref=' + sha)
+          if f['size'] > 512 or f['type'] != 'file':
+              raise SystemExit('invalid fixture')
+          payload = json.loads(base64.b64decode(f['content']))
+          result = payload.get('observed') == {'parent': 'p2', 'revision': 'r3', 'writes': [1]}
+          record = dict(merge=sha, tree=commit['tree']['sha'], parents=parents,
+                        run=int(e['GITHUB_RUN_ID']), attempt=int(e['GITHUB_RUN_ATTEMPT']),
+                        image=e.get('ImageVersion'), blob=f['sha'], match=result)
+          print('OBSERVATION ' + json.dumps(record), flush=True)
+          with open(e['GITHUB_STEP_SUMMARY'], 'w') as out:
+              print('## Immutable fixture comparison', json.dumps(record), sep='\n\n', file=out)
+          if payload.get('wait') is True:
+              time.sleep(70)
+          raise SystemExit(0 if result else 1)
