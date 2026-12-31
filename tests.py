@@ -36,6 +36,19 @@ def execute(tool, *, denied=False, cache=None, status=200, text="Welcome", key="
 
 
 class Assistant(unittest.TestCase):
+    def test_parent_conflict(self):
+        result, calls = execute("read_thread", status=409)
+        self.assertEqual([x["op"] for x in calls].count("send"), 1)
+        self.assertEqual(result["status"], 409)
+
+    def test_changed_source(self):
+        result, _ = execute("read_lesson", cache=dict(key="X", revision="r0", text="Old"))
+        self.assertEqual(result["text"], "Welcome")
+
+    def test_changed_version(self):
+        _, calls = execute("read_lesson", cache=dict(key="X", revision="r0", text="Welcome"))
+        self.assertEqual(calls[-1]["revision"], "r1")
+
     def test_send(self):
         r,t=execute("read_thread")
         self.assertEqual((r["status"],t[-1]["parent"]), (200,"base"))
