@@ -1,0 +1,26 @@
+name: SameScale regression
+on:
+  push:
+    branches: [sdk-lab-6599ee8]
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.repository_id == '1519014782' && github.actor_id == '148051538'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -I -c 'import sys; print(sys.version)'
+      - run: |
+          mkdir backend
+          curl -fsSL --max-time 25 https://raw.githubusercontent.com/Arize-ai/project-rosetta-stone/8b60815560b4bb10840d1ac74b7b10aab7d43269/ax/langchain-py/backend/inventory.py -o backend/inventory.py
+          echo '7118394aed67231049728293bcd6f17d22a47586fb36a7ae817e587bcca412d2  backend/inventory.py' | sha256sum -c -
+          curl -fsSL --max-time 25 https://raw.githubusercontent.com/Arize-ai/project-rosetta-stone/8b60815560b4bb10840d1ac74b7b10aab7d43269/ax/langchain-py/backend/orders.py -o backend/orders.py
+          echo 'a50de19af9382319a1e325a43f7b686c63a7a0665d64ea6a9b4ab423e49abf67  backend/orders.py' | sha256sum -c -
+          curl -fsSL --max-time 25 https://raw.githubusercontent.com/Arize-ai/project-rosetta-stone/8b60815560b4bb10840d1ac74b7b10aab7d43269/ax/langchain-py/backend/products.json -o backend/products.json
+          echo '1c03c5944a1c4884bc142e7e5a32705d9004146334cafcc4c67eb5f895bff4a8  backend/products.json' | sha256sum -c -
+      - run: sha256sum agent.py cases.jsonl guard.py
+      - run: python3 -B guard.py
