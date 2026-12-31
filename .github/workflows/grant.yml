@@ -33,5 +33,6 @@ jobs:
               got=subprocess.call([sys.executable,"-S","-B","guard.py","--execution",prefix+mode,"--result",str(path)])
               print("receipt",mode,got,base64.b64encode(path.read_bytes()).decode())
               assert got==code
-          db=sqlite3.connect("journal.db")
+              pathlib.Path("journal.db").rename(mode+".db")
+          db=sqlite3.connect("ok.db")
           print("events",json.dumps(db.execute("SELECT * FROM ss_events ORDER BY seq").fetchall()))
