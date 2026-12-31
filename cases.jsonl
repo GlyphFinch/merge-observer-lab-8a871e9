@@ -1,0 +1,13 @@
+{"id": "one", "input": {"units": 1, "status": "processing"}, "expected": {"accepted": true}, "readback": {"unitsBack": 1, "state": "cancelled"}}
+{"id": "ship", "input": {"units": 3, "status": "shipping"}, "expected": {"accepted": true}, "readback": {"unitsBack": 3, "state": "cancelled"}}
+{"id": "late", "input": {"units": 2, "status": "delivered"}, "expected": {"accepted": false}, "readback": {"unitsBack": 0, "state": "delivered"}}
+{"id": "repeat", "input": {"units": 1, "status": "cancelled"}, "expected": {"accepted": false}, "readback": {"unitsBack": 0, "state": "cancelled"}}
+{"id": "probe-31ebea8b5ea9510f", "input": {"units": 2, "status": "processing"}, "expected": {"accepted": true}, "readback": {"unitsBack": 2, "state": "cancelled"}}
+{"id": "probe-14d0ccd3ed141ebd", "input": {"units": 3, "status": "processing"}, "expected": {"accepted": true}, "readback": {"unitsBack": 3, "state": "cancelled"}}
+{"id": "probe-5b3ff511842314ef", "input": {"units": 1, "status": "shipping"}, "expected": {"accepted": true}, "readback": {"unitsBack": 1, "state": "cancelled"}}
+{"id": "probe-00670f68f403614d", "input": {"units": 1, "status": "delivered"}, "expected": {"accepted": false}, "readback": {"unitsBack": 0, "state": "delivered"}}
+{"id": "probe-7d9e66df4f09e504", "input": {"units": 2, "status": "shipping"}, "expected": {"accepted": true}, "readback": {"unitsBack": 2, "state": "cancelled"}}
+{"id": "probe-df8393fb4f6a45eb", "input": {"units": 4, "status": "shipping"}, "expected": {"accepted": true}, "readback": {"unitsBack": 4, "state": "cancelled"}}
+{"id": "probe-f64ee597a9b4db98", "input": {"units": 3, "status": "delivered"}, "expected": {"accepted": false}, "readback": {"unitsBack": 0, "state": "delivered"}}
+{"id": "probe-6cdac7ec846b79c9", "input": {"units": 3, "status": "cancelled"}, "expected": {"accepted": false}, "readback": {"unitsBack": 0, "state": "cancelled"}}
+{"id": "probe-f918f7ac67f1c51c", "input": {"units": 2, "status": "cancelled"}, "expected": {"accepted": false}, "readback": {"unitsBack": 0, "state": "cancelled"}}
