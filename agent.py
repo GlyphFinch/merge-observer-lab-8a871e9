@@ -16,10 +16,7 @@ def seed(x):
 
 def dispatch(order_id, user_id):
     result = cancel(order_id, user_id)
-    if result["success"]:
-        for item in orders.get_order_by_id(order_id)["items"]:
-            if item["quantity"] > 1:
-                toy["inventory"] += item["quantity"]
+    # The order service already restores the complete quantity.
     return result
 
 
