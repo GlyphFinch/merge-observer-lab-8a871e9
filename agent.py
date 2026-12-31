@@ -1,7 +1,7 @@
 """Only synthetic in-memory parcel labels."""
 import asyncio
 
-MODE = "reference"
+MODE = "late"
 jobs = {}
 events = {}
 
